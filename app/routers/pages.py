@@ -207,7 +207,6 @@ def indie_page(game_id: int = Path(ge=1, le=2_000_000_000), db: Session = Depend
 # home view in startng-fe (src/App.tsx, and the About and questions in src/home-copy.ts).
 HANGOUT = "hangout"  # start.ng's own game has its own card, so it isn't in the community list
 HOME_GAMES = 8  # cards the homepage shows before "See all" (HOME_GAMES in src/App.tsx)
-HOME_GAMES_LISTED = 200  # games listed by name, A to Z (AZ_GAMES in src/App.tsx)
 HOME_ABOUT = [
     "start.ng is Nigeria's home for browser games, built by the HNG community. Every game is free to play in your "
     "browser with no download, and many are made in Naija: danfo rush hour, jollof catching, Lagos markets and more.",
@@ -255,13 +254,7 @@ def _visible_games(db: Session) -> list[Game]:
 
 
 def _home_body(games: list[Game]) -> str:
-    listed = sorted(games, key=lambda g: _title(g.name).lower())[:HOME_GAMES_LISTED]
     total = len(games)
-    links = "".join(
-        f'<li><a href="/games/{_esc(g.name)}">{_esc(_title(g.name))}</a> <span>by {_esc(_player_name(g.owner, "A builder"))}</span></li>'
-        for g in listed
-    )
-    az = f'<details class="az-games"><summary>Every game on start.ng, A to Z ({total})</summary><ul>{links}</ul></details>' if games else ""
     see_all = f'<div class="see-all"><a class="btn" href="/games">See all {total} games →</a></div>' if total > HOME_GAMES else ""
     steps = "".join(f"<li><b>{_esc(t)}</b><span>{text}</span></li>" for t, text in HOW_STEPS)
     about = "".join(f"<p>{_esc(p)}</p>" for p in HOME_ABOUT) + '<p><a href="/about">More about start.ng →</a></p>'
@@ -273,7 +266,7 @@ def _home_body(games: list[Game]) -> str:
         '<p class="lead">Games made by builders in the community. Each one lives at its own start.ng address. '
         "Pick one and play right in your browser.</p>"
         '<div class="actions"><a class="btn" href="#games">Play now</a></div></section>'
-        f'<section id="games" class="container"><div class="section-head"><div><h2>Games from the community</h2></div></div>{see_all}{az}</section>'
+        f'<section id="games" class="container"><div class="section-head"><div><h2>Games from the community</h2></div></div>{see_all}</section>'
         f'<section id="how" class="container how"><h2>Got a game? Put it on start.ng</h2><ol>{steps}</ol>'
         '<div class="how-actions"><a class="btn" href="/docs">Read the docs</a>'
         '<a class="btn ghost" href="/docs.md">Docs for your AI (.md)</a></div></section>'
