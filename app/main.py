@@ -10,7 +10,7 @@ from . import auto_update, features, flags, maintenance, security
 from .config import settings
 from .db import get_db
 from .errors import ApiError, api_error_handler
-from .routers import admin, auth, favorites, feature_switches, games, indie, live, pages, tournaments
+from .routers import admin, auth, favorites, feature_switches, games, indie, live, pages, session_cookie, tournaments
 
 # Show the app's own messages (e.g. "Updated lane-dash to ...") next to uvicorn's.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s: %(message)s")
@@ -66,6 +66,7 @@ async def renew_sign_in(request: Request, call_next):
 app.include_router(auth.router)
 app.include_router(maintenance.router)
 app.include_router(maintenance.admin_router)
+app.include_router(session_cookie.router)  # the sign-in's backup cookie (start.ng/_auth/session)
 app.include_router(admin.reports_router)  # before games.router: POST /games/{name}/report
 app.include_router(games.router)
 app.include_router(live.router)
