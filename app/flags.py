@@ -29,7 +29,8 @@ def switches() -> dict[str, bool]:
             from .models import FeatureSwitch
 
             with SessionLocal() as db:
-                _cache["switches"] = {r.feature: r.enabled for r in db.scalars(select(FeatureSwitch))}
+                # Rows starting with "_" are site switches kept in the same table, not features (app/maintenance.py).
+                _cache["switches"] = {r.feature: r.enabled for r in db.scalars(select(FeatureSwitch)) if not r.feature.startswith("_")}
         except Exception:  # no database or table yet: the FEATURES setting alone decides
             _cache["switches"] = {}
         _cache["at"] = now
