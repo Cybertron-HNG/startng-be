@@ -14,11 +14,12 @@ from ...config import settings
 from ...db import get_db
 from ...models import User
 from ...security import current_user
-from . import newsletter, service
+from . import developer_mail, newsletter, service
 from .models import Email
 
 router = APIRouter(tags=["email"])
 router.include_router(newsletter.router)
+router.include_router(developer_mail.router)  # an admin emails a game's developer
 
 
 class Topic(BaseModel):
