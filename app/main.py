@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import auto_update, features, flags, security
+from . import auto_update, features, flags, maintenance, security
 from .config import settings
 from .db import get_db
 from .errors import ApiError, api_error_handler
@@ -29,6 +29,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Start.ng API", lifespan=lifespan)
 app.add_exception_handler(ApiError, api_error_handler)
+
+# Maintenance mode (app/maintenance.py). Added before CORS so CORS wraps it: the website can read the 503 it answers.
+app.middleware("http")(maintenance.guard)
 
 app.add_middleware(
     CORSMiddleware,
@@ -61,6 +64,8 @@ async def renew_sign_in(request: Request, call_next):
     return response
 
 app.include_router(auth.router)
+app.include_router(maintenance.router)
+app.include_router(maintenance.admin_router)
 app.include_router(admin.reports_router)  # before games.router: POST /games/{name}/report
 app.include_router(games.router)
 app.include_router(live.router)
